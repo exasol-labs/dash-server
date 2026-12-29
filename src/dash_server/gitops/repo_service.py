@@ -541,7 +541,7 @@ class GitRepoService:
         self.repo_root.mkdir(parents=True, exist_ok=True)
         if not (self.repo_root / ".git").exists():
             self._git("init", "-b", "main")
-        self._ensure_local_identity()
+        self._ensure_local_config()
 
     def has_commits(self) -> bool:
         """Return whether the repository has at least one commit."""
@@ -787,10 +787,18 @@ class GitRepoService:
         # `--quiet` returns 0 when nothing's staged, 1 when something is.
         return completed.returncode == 0
 
-    def _ensure_local_identity(self) -> None:
+    def _ensure_local_config(self) -> None:
+        """Pin the settings that must not come from the user's global Git configuration.
+
+        Runs on every start, so it also repairs existing repositories; linked worktrees share it.
+        """
+
         for key, value in (
             ("user.name", "dash-server"),
             ("user.email", "dash-server@example.local"),
+            # The server has no terminal or SSH agent to unlock the user's signing key with.
+            ("commit.gpgsign", "false"),
+            ("tag.gpgsign", "false"),
         ):
             current = self._git_output("config", "--local", "--get", key, check=False)
             if current != value:

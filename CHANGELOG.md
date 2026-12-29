@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- dash-server no longer signs the commits and tags in its internal GitOps repository. It inherited
+  `commit.gpgsign` and `tag.gpgsign` from the user's global Git settings, so with a signing key that
+  needs a passphrase the first start and every later commit failed. Existing repositories are
+  repaired at the next start.
+
 ## [0.3.1] - 2026-11-26
 
 dash-server 0.3.1 works with a database-wide SQL preprocessor that dispatches to Semantic Views, such
